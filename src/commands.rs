@@ -5,7 +5,6 @@ use std::{
     error::Error,
     fs::{self, File},
     io::{self, Read, Write},
-    net::TcpListener,
     path::{Path, PathBuf},
     process::Command,
     time::Duration,
@@ -356,8 +355,8 @@ pub fn serve(root: &str, port: u16) -> Result<()> {
         };
         let canonical = fs::canonicalize(&path).ok();
         let response = if let Some(p) = canonical.filter(|p| p.starts_with(&root) && p.is_file()) {
-            match File::open(p) {
-                Ok(f) => tiny_http::Response::from_file(f),
+            match fs::read(p) {
+                Ok(data) => tiny_http::Response::from_data(data),
                 Err(_) => tiny_http::Response::from_string("Not found").with_status_code(404),
             }
         } else {
