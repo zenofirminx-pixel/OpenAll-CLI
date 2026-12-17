@@ -1,12 +1,6 @@
-# Build output
-/bin/
+/target/
 /dist/
-*.exe
-*.test
-coverage.out
-
-# Local editor / OS files
+*.log
+*.tmp
 .DS_Store
-.idea/
-.vscode/
-*.swp
+Thumbs.db

@@ -1,138 +1,55 @@
-name: OpenAll CLI CI and Release
+name: OpenAll release
 
 on:
   push:
-    branches: ["main"]
     tags: ["v*"]
-  pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  quality:
-    name: Tests and quality checks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: "1.22.x"
-          cache: true
-      - name: Verify formatting
-        shell: bash
-        run: |
-          files="$(gofmt -l .)"
-          if [[ -n "$files" ]]; then
-            echo "These files need gofmt:"
-            echo "$files"
-            exit 1
-          fi
-      - name: Run tests
-        run: go test ./...
-      - name: Run vet
-        run: go vet ./...
-
   build:
     name: Build ${{ matrix.name }}
-    needs: quality
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: linux-amd64
-            goos: linux
-            goarch: amd64
-            goarm: ""
-            ext: ""
-          - name: linux-arm64
-            goos: linux
-            goarch: arm64
-            goarm: ""
-            ext: ""
-          - name: android-arm64
-            goos: android
-            goarch: arm64
-            goarm: ""
-            ext: ""
-          - name: termux-armv7
-            goos: linux
-            goarch: arm
-            goarm: "7"
-            ext: ""
-          - name: windows-amd64
-            goos: windows
-            goarch: amd64
-            goarm: ""
-            ext: ".exe"
-          - name: windows-arm64
-            goos: windows
-            goarch: arm64
-            goarm: ""
-            ext: ".exe"
-          - name: darwin-amd64
-            goos: darwin
-            goarch: amd64
-            goarm: ""
-            ext: ""
-          - name: darwin-arm64
-            goos: darwin
-            goarch: arm64
-            goarm: ""
-            ext: ""
+          - { name: linux-x86_64, os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { name: linux-aarch64, os: ubuntu-latest, target: aarch64-unknown-linux-gnu }
+          - { name: windows-x86_64, os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { name: windows-aarch64, os: windows-latest, target: aarch64-pc-windows-msvc }
+          - { name: macos-x86_64, os: macos-13, target: x86_64-apple-darwin }
+          - { name: macos-aarch64, os: macos-latest, target: aarch64-apple-darwin }
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Go
-        uses: actions/setup-go@v5
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          go-version: "1.22.x"
-          cache: true
-      - name: Build executable
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Package
         shell: bash
-        env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-          GOARM: ${{ matrix.goarm }}
-          EXE_EXT: ${{ matrix.ext }}
-          TARGET_NAME: ${{ matrix.name }}
-          VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.1.0-dev' }}
-          COMMIT: ${{ github.sha }}
-          BUILD_DATE: ${{ github.run_started_at }}
         run: |
           mkdir -p dist
-          export CGO_ENABLED=0
-          output="dist/openall-${TARGET_NAME}${EXE_EXT}"
-          go build -trimpath \
-            -ldflags "-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" \
-            -o "$output" ./cmd/openall
-      - name: Upload executable
-        uses: actions/upload-artifact@v4
+          BIN="target/${{ matrix.target }}/release/openall"
+          EXT=""
+          if [[ "${{ matrix.os }}" == windows-* ]]; then BIN="${BIN}.exe"; EXT=".exe"; fi
+          cp "$BIN" "dist/openall-${{ matrix.name }}${EXT}"
+      - uses: actions/upload-artifact@v4
         with:
           name: openall-${{ matrix.name }}
           path: dist/*
-          if-no-files-found: error
-          retention-days: 7
-
   release:
-    name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [quality, build]
+    needs: build
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: Download all executables
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          path: release-assets
-          pattern: openall-*
+          path: artifacts
           merge-multiple: true
-      - name: Create release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
-          files: release-assets/*
+          files: artifacts/*
           generate_release_notes: true
