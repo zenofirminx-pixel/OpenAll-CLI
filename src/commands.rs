@@ -376,7 +376,7 @@ pub fn download(url: &str, output: Option<&str>) -> Result<()> {
         .map(PathBuf::from)
         .or_else(|| {
             url.split('/')
-                .last()
+                .next_back()
                 .filter(|s| !s.is_empty())
                 .map(PathBuf::from)
         })
