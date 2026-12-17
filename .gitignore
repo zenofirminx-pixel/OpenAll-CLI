@@ -1,0 +1,12 @@
+# Build output
+/bin/
+/dist/
+*.exe
+*.test
+coverage.out
+
+# Local editor / OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
