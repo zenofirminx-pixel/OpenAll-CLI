@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wrapper placeholder: GitHub Actions utilise gradle via setup-gradle.
+# Pour local: genere le vrai wrapper avec: gradle wrapper --gradle-version 8.7
+exec gradle "$@"

@@ -1,0 +1,2 @@
+#pragma once
+namespace xemu{enum class Backend{Vulkan,OpenGL,Direct3D11};enum class Profile{CompatibiliteMax,Equilibre,PuissanceMax,Batterie};struct Settings{Profile profile=Profile::PuissanceMax;Backend backend=Backend::Vulkan;int resolutionScale=4;bool jit=true;bool fastMemory=true;bool multithread=true;bool shaderCache=true;int anisotropic=16;int frameskip=0;bool autoFrameskip=true;int targetFps=60;};Settings Preset(Profile);}

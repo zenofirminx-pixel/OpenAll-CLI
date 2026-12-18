@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(XEmulateurPC CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_subdirectory(../core core-build)
+add_executable(XEmulateur src/main.cpp src/MainWindow.cpp)
+target_link_libraries(XEmulateur PRIVATE Qt6::Widgets xcore)

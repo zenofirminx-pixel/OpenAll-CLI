@@ -1,0 +1,3 @@
+Compilation locale impossible ici: pas de g++, pas de NDK Android, pas de Qt.
+Compilation relancee via .github/workflows/build-all.yml sur GitHub Actions.
+UI Android completee depuis maquettes: Components.kt + 9 ecrans.
