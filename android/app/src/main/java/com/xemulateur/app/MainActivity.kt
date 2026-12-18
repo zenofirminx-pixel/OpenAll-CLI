@@ -173,7 +173,7 @@ class MainActivity : ComponentActivity() {
         Text("Format : ${game.format}", color = Muted)
         Text(game.size, color = Muted)
         Spacer(Modifier.height(18.dp))
-        Button(onClick = {}, enabled = false, Modifier.fillMaxWidth()) { Text("▶  Jouer — moteur non intégré") }
+        Button(onClick = {}, modifier = Modifier.fillMaxWidth(), enabled = false) { Text("▶  Jouer — moteur non intégré") }
         Text("L'exécution sera activée après l'intégration et les tests du moteur PSP.", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(10.dp))
         OutlinedButton(onClick = onRemove, Modifier.fillMaxWidth()) { Text("Retirer de la bibliothèque") }
     }
