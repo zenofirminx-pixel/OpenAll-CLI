@@ -1,6 +1,4 @@
-/target/
-/dist/
-*.log
+build/
+.data/
 *.tmp
-.DS_Store
-Thumbs.db
+*.log
