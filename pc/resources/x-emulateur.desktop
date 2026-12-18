@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=X-Emulateur V4
-Comment=Bibliothèque et émulateur PSP
-Exec=XEmulateur
-Icon=x-emulateur
-Terminal=false
-Categories=Game;Emulator;

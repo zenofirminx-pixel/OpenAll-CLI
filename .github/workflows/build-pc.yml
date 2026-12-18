@@ -21,8 +21,8 @@ jobs:
         run: ctest --test-dir build/pc --output-on-failure
       - uses: actions/upload-artifact@v4
         with:
-          name: x-emulateur-pc-linux
-          path: build/pc/XEmulateur
+          name: x-psp-pc-linux
+          path: build/pc/XPSP
 
   windows:
     runs-on: windows-2022
@@ -41,5 +41,5 @@ jobs:
         run: cmake --build build/pc --config Release --parallel
       - uses: actions/upload-artifact@v4
         with:
-          name: x-emulateur-pc-windows
-          path: build/pc/Release/XEmulateur.exe
+          name: x-psp-pc-windows
+          path: build/pc/Release/XPSP.exe

@@ -1,10 +1,12 @@
-# Icônes X-Emulateur V4
+# Icône officielle X PSP
 
-L'identité d'application est partagée entre les éditions.
+L'icône officielle est la version fournie et approuvée : X argent/blanc et bleu électrique, petit symbole lecture, fond noir et contour lumineux bleu. Toutes les déclinaisons sont générées depuis le même fichier maître sans recadrer ni retirer le contour.
 
-- `shared/branding/x-emulateur-icon-1024.png` : image source 1024×1024.
-- `shared/icons/app-icon.svg` : source vectorielle.
-- Android : `mipmap-mdpi` à `mipmap-xxxhdpi` pour les lanceurs anciens, plus `mipmap-anydpi-v26/ic_launcher.xml` et son premier plan adaptatif.
-- PC : `pc/resources/XEmulateur.qrc` embarque l'icône PNG dans le binaire Qt. `x-emulateur.ico` est fourni pour les environnements Windows et `x-emulateur.desktop`/PNG pour Linux.
+Ressource maître : `shared/branding/x-psp-icon-1024.png`.
 
-L'icône Android est déclarée via `android:icon` et `android:roundIcon`. L'édition PC applique la même icône à `QApplication` et à la fenêtre principale.
+Déclinaisons synchronisées :
+- Android : `drawable/ic_launcher_foreground.png`, `mipmap-mdpi` à `mipmap-xxxhdpi` et adaptive icon.
+- PC : `pc/resources/x-psp.png`, `pc/resources/x-psp.ico`, intégration Qt via `XEmulateur.qrc`.
+- SVG d'usage : `shared/icons/app-icon.svg` et `shared/icons/logo-x.svg` intègrent la même image maître approuvée.
+
+Le nom affiché dans le système est X PSP. La version de l'application est un paramètre séparé.

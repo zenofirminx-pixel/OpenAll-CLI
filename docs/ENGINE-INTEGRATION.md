@@ -1,42 +1,30 @@
-# Architecture cible pour l'intégration PPSSPP
+# Intégration du moteur PSP — X PSP
 
-## Résultat de l'étude documentaire
+## Source amont identifiée
 
-La documentation de développement PPSSPP décrit un émulateur C++ HLE : le système PSP est simulé au niveau de ses interfaces logicielles. Le CPU Allegrex est exécuté via interprétation et recompilation dynamique/JIT selon l'architecture hôte. Le projet utilise CMake et dépend de sous-modules (dont bibliothèques natives et assets). Le projet amont fournit des frontends natifs et ses propres couches d'abstraction ; la documentation de build actuelle indique que Qt n'est plus supporté comme frontend PPSSPP. X-Emulateur peut conserver Qt 6 pour son interface PC, mais doit relier cette UI à un adaptateur natif PPSSPP, pas supposer que Qt est un backend du moteur.
+Le moteur candidat est **PPSSPP**, projet C++ multiplateforme publié sous licence GPL-2.0-or-later :
 
-## Architecture recommandée
+- Dépôt officiel : https://github.com/hrydgard/ppsspp
+- Documentation de développement : https://www.ppsspp.org/docs/development/getting-started/
+- Guide de compilation : https://github.com/hrydgard/ppsspp/wiki/build-instructions
 
-```text
-Android Compose ── SAF / Surface / AudioTrack / GameController
-        │ JNI
-        ▼
-XEmu Frontend API (interface C stable, cycle de vie, événements)
-        │
-        ├── Adaptateur Android (surface EGL/Vulkan, audio, input, fichiers)
-        └── Adaptateur desktop (surface Vulkan/OpenGL, audio, SDL/Qt host, input)
-        │
-        ▼
-PPSSPP Core (source upstream + sous-modules + assets)
-        ├── Core / HLE / CoreTiming / SaveState
-        ├── MIPS interpreter + JIT + VFPU
-        ├── GPU command processing / backends graphiques
-        ├── Audio / sceAudio
-        ├── FileSystems / ISO, CSO, PBP loaders
-        └── contrôles, configuration, sérialisation
-```
+La documentation amont demande un clone récursif (`git clone --recurse-submodules`) et l'initialisation des sous-modules. Le moteur est une base C++/CMake avec de nombreux composants et dépendances. Il ne suffit pas de copier quelques fichiers ni d'appeler un binaire externe.
 
-L'interface commune doit exposer `initialize`, `load`, `run/pause/resume/stop`, `renderSurfaceChanged`, `setButton`, `setAnalog`, `saveState`, `loadState`, `setAudioFocus` et `shutdown`. Les objets graphiques et audio doivent rester détenus par le thread et le contexte de plateforme appropriés. Les URI Android SAF doivent être exposées au VFS du moteur via un provider/descripteur, pas converties arbitrairement en chemin POSIX.
+## État de cette archive
 
-## Plan d'intégration concret
+Cette livraison refond les interfaces Android et PC et remplace l'identité graphique par X PSP. **Le code source PPSSPP n'est pas inclus et aucun lancement de jeu n'est revendiqué.** L'environnement de cette génération ne permet pas de récupérer et de construire de manière vérifiée l'ensemble du dépôt amont et de ses sous-modules. Le moteur ne doit donc pas être considéré comme intégré.
 
-1. Ajouter PPSSPP comme submodule Git épinglé à un commit/tag audité, avec `--recurse-submodules`. Ne pas importer uniquement un binaire.
-2. Auditer `CMakeLists.txt`, `android/`, `Common/`, `Core/`, `GPU/`, `UI/`, les sous-modules et les assets du commit sélectionné.
-3. Définir des options CMake de frontend pour éviter de construire le frontend SDL de bureau dans l'APK et éviter de construire les couches Android dans le binaire Linux.
-4. Écrire l'adaptateur X-Emulateur au-dessus des API publiques/maintenues de PPSSPP. Ne pas lier des symboles internes au hasard : fixer une révision et tester l'API.
-5. Brancher surfaces et événements de cycle de vie Android, et fenêtre/contextes desktop. Vérifier perte/restauration de surface, pause arrière-plan, audio focus et manettes.
-6. Connecter l'import SAF et les chemins PC au VFS/Loaders PPSSPP. Ajouter tests de détection, démarrage, arrêt et sauvegardes avec homebrew PSP redistribuable.
-7. Construire les deux cibles, vérifier les licences de chaque dépendance et assets, fournir les sources correspondantes et scripts de construction avec toute distribution GPL.
+## Travail d'intégration requis
 
-## Limite de cette livraison
+1. Récupérer le dépôt officiel avec tous ses sous-modules et épingler une révision précise.
+2. Auditer les dépendances et obligations de redistribution GPL-2.0-or-later.
+3. Construire le noyau PPSSPP dans une bibliothèque native adaptée à Android et au desktop.
+4. Définir l'adaptateur X PSP pour le cycle de vie, les URI SAF Android, le rendu Vulkan/OpenGL, l'audio, les entrées tactiles/manettes et les sauvegardes.
+5. Relier les surfaces Android et la fenêtre PC aux callbacks du moteur.
+6. Valider avec des logiciels homebrew et des tests automatisés avant d'activer le bouton Jouer.
 
-Le dépôt PPSSPP n'a pas pu être cloné ici : l'environnement d'exécution ne résolvait pas `github.com`. Il n'était donc pas possible d'explorer les fichiers source upstream au-delà des sources/documentations publiques accessibles via l'index web, de sélectionner un commit, ni d'intégrer et compiler le moteur. Aucun composant Allegrex, VFPU, GPU, audio ou HLE PPSSPP n'est inclus dans ce ZIP.
+**Important :** le frontend PC Qt de X PSP est uniquement l'interface hôte. La documentation PPSSPP actuelle indique que Qt n'est plus le frontend pris en charge par PPSSPP ; Qt ne doit pas être présenté comme un backend du moteur.
+
+## Récupérer les sources pour la prochaine étape
+
+Sur une machine avec Git et un accès réseau, lancer `scripts/fetch-ppsspp-source.sh`. Le script récupère le tag v2.0 et ses sous-modules dans `third_party/ppsspp/`. Cette étape télécharge uniquement les sources : elle ne modifie pas les frontends et n'active pas l'émulation.

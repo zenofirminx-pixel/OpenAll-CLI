@@ -1,17 +1,11 @@
-# Matrice d'état fonctionnelle — V4 pré-intégration
+# État de X PSP
 
-| Élément | État | Détail |
-|---|---|---|
-| Bibliothèque PC | Disponible | Liste persistée, recherche, retrait, détails |
-| Import PC | Disponible | Sélecteur Qt, extensions, validation CSO/PBP |
-| Bibliothèque Android | Disponible | SAF, permission persistante, liste persistée |
-| Import Android | Disponible | Sélecteur système et filtre ISO/CSO/PBP par nom |
-| Inspection C++ | Disponible | Fichier accessible, extension, signature CSO/PBP |
-| Exécution PSP | Indisponible | Aucun cœur PPSSPP dans le dépôt |
-| Vidéo/audio PSP | Indisponible | Dépend du moteur |
-| Contrôles vers le moteur | Indisponible | Dépend du moteur |
-| Sauvegardes d'état | Indisponible | Les appels C++ retournent explicitement false |
-| Paramètres graphiques/audio | Indisponible | Pas de backend d'émulation |
-| Compatibilité des jeux | Non évaluée | Aucun test de jeu avec moteur intégré |
+- Branding X PSP et icône approuvée intégrés.
+- Frontend Android Compose refondu pour suivre la direction de la maquette.
+- Frontend desktop Qt refondu avec navigation, accueil, bibliothèque, recherche et paramètres.
+- Maquettes temporaires du dossier `docs/maquettes/` supprimées de l'archive.
+- Import de jeux : disponible pour les formats ISO, CSO et PBP.
+- Moteur PPSSPP : identifié mais non intégré ; lecture PSP non disponible.
+- Versions applicatives : valeur de version séparée du nom commercial X PSP et affichée dans les paramètres Android.
 
-Les maquettes restent archivées comme références de conception uniquement ; les écrans factices non raccordés ont été retirés de l'application Android active.
+Cette archive contient les sources et ressources des deux frontends. Elle ne contient pas deux exécutables précompilés : la construction dépend des SDK/toolchains de chaque plateforme.

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=X PSP
+Comment=PlayStation Portable Emulator
+Exec=XPSP
+Icon=x-psp
+Categories=Game;Emulator;
+Terminal=false
