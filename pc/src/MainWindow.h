@@ -1,3 +1,3 @@
 #pragma once
 #include <QMainWindow>
-class MainWindow:public QMainWindow{ public:MainWindow();};
+class MainWindow:public QMainWindow{Q_OBJECT public:MainWindow();};

@@ -1,0 +1,45 @@
+name: Build PC
+on:
+  push:
+    branches: [main, stable]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt and build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ qt6-base-dev
+      - name: Configure
+        run: cmake -S pc -B build/pc -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/pc --parallel
+      - name: Test
+        run: ctest --test-dir build/pc --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x-emulateur-pc-linux
+          path: build/pc/XEmulateur
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.7.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
+        run: cmake -S pc -B build/pc -A x64 -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/pc --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x-emulateur-pc-windows
+          path: build/pc/Release/XEmulateur.exe

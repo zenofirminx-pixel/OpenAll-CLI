@@ -1,4 +1,18 @@
-#!/bin/sh
-# Wrapper placeholder: GitHub Actions utilise gradle via setup-gradle.
-# Pour local: genere le vrai wrapper avec: gradle wrapper --gradle-version 8.7
-exec gradle "$@"
+#!/usr/bin/env sh
+# Bootstrapper autonome : télécharge Gradle 8.7 si aucun Gradle local n'est fourni.
+set -eu
+VERSION=8.7
+if command -v gradle >/dev/null 2>&1; then exec gradle "$@"; fi
+BASE="${GRADLE_USER_HOME:-$HOME/.gradle}/xemulateur-bootstrap"
+DIST="$BASE/gradle-$VERSION"
+if [ ! -x "$DIST/bin/gradle" ]; then
+  mkdir -p "$BASE"
+  ARCHIVE="$BASE/gradle-$VERSION-bin.zip"
+  echo "Téléchargement de Gradle $VERSION…"
+  if command -v curl >/dev/null 2>&1; then curl -fL "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip" -o "$ARCHIVE"
+  elif command -v wget >/dev/null 2>&1; then wget -O "$ARCHIVE" "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip"
+  else echo "curl ou wget requis pour télécharger Gradle." >&2; exit 2; fi
+  unzip -q -o "$ARCHIVE" -d "$BASE"
+  rm -f "$ARCHIVE"
+fi
+exec "$DIST/bin/gradle" "$@"

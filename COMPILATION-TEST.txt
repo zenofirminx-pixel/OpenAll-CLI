@@ -1,3 +1,5 @@
-Compilation locale impossible ici: pas de g++, pas de NDK Android, pas de Qt.
-Compilation relancee via .github/workflows/build-all.yml sur GitHub Actions.
-UI Android completee depuis maquettes: Components.kt + 9 ecrans.
+État des vérifications réalisées dans l'environnement de livraison :
+- Le projet source a été inspecté.
+- Tentative de clonage du dépôt PPSSPP officiel : échec réseau, résolution DNS de github.com indisponible.
+- Aucun APK Android ni binaire PC précompilé n'est inclus.
+- Résultats de compilation/tests : consignés dans le rapport de livraison. Ne pas interpréter le contenu initial de ce fichier comme une preuve de compilation.

@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "linux-release",
+      "displayName": "X-Emulateur PC (Linux Release)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../build/pc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "BUILD_TESTING": "ON" }
+    }
+  ],
+  "buildPresets": [{ "name": "linux-release", "configurePreset": "linux-release" }],
+  "testPresets": [{ "name": "linux-release", "configurePreset": "linux-release", "output": { "outputOnFailure": true } }]
+}

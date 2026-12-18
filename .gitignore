@@ -1,0 +1,14 @@
+# Native builds
+build/
+cmake-build-*/
+**/.cxx/
+**/.gradle/
+**/build/
+*.o
+*.a
+*.so
+*.dll
+*.exe
+*.apk
+*.aab
+.DS_Store
