@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
 project(xemulateur)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../../core core-build)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../../../core core-build)
 add_library(xemulateur SHARED jni_bridge.cpp)
 target_link_libraries(xemulateur xcore)
