@@ -1,1 +1,0 @@
-Open index.html in a browser while `cent rpc start` is running. This is a local read-only explorer for the development testnet.

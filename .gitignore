@@ -1,8 +1,0 @@
-build/
-.data/
-*.tmp
-*.log
-.cent/
-node-*/
-*.wallet
-mempool.dat
