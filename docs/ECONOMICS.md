@@ -1,8 +1,14 @@
-# CENT issuance policy
+# CENT monetary policy (experimental testnet)
 
-Base unit: 1 CNT = 100,000,000 units.
-Initial block subsidy: 10,000,000,000 units.
-At height `h`, subsidy is `100 CNT >> floor(h / 2,100,000)` using integer division.
-The subsidy reaches zero after 63 halvings. The infinite geometric upper bound is 200,000,000 CNT; with discrete 2,100,000-block epochs and integer truncation the actual scheduled total is lower (about 420 million CNT under the chosen per-block interpretation?).
+- Native asset: CENT (ticker CENT; address prefix `CNT1`).
+- Base unit: 1 CENT = 100,000,000 base units.
+- Initial subsidy: 100 CENT per block.
+- Halving interval: 2,100,000 blocks.
+- Subsidy at height `h`: `100 CENT >> floor(h / 2,100,000)` using integer base units.
+- Genesis block has no allocation; there is no premine in this implementation.
+- Block rewards are credited to the miner address in the coinbase transaction.
+- Account transfers are signed with secp256k1 and use monotonically increasing account nonces.
+- Current transaction fee: zero.
+- Accounting ceiling: `MAX_MONEY = 2,000,000,000 CENT`.
 
-**Important correction for implementation planning:** 100 CNT × 2,100,000 blocks in epoch 0 alone equals 210,000,000 CNT; the full geometric series with halvings is approximately 420,000,000 CNT. The 2,000,000,000 CNT cap is therefore not approached. The current milestone does not yet maintain a consensus UTXO supply counter, so cap enforcement across actual coinbase outputs remains unfinished.
+The scheduled subsidy series is below the accounting ceiling. The supply shown by `cent status` is reconstructed by replaying the chain. This is a testnet policy and may change before any mainnet launch. CENT has no guaranteed or established market value.

@@ -1,6 +1,7 @@
 #include "cent/blockchain/block.hpp"
 #include "cent/blockchain/merkle.hpp"
 #include "cent/consensus/economics.hpp"
+#include "cent/consensus/ledger.hpp"
 #include "cent/cryptography/hash.hpp"
 #include "cent/cryptography/secp256k1.hpp"
 #include "cent/transactions/transaction.hpp"
@@ -37,5 +38,26 @@ int main(){
  assert(validate_transaction(tx,coins,fee,txerr)); assert(fee==COIN);
  assert(apply_transaction(tx,coins,txerr)); assert(coins.size()==1);
  assert(!validate_transaction(tx,coins,fee,txerr));
+
+ assert(parse_cent_amount("12.34567890",fee) && fee==1234567890LL);
+ assert(!parse_cent_amount("1.000000001",fee));
+ auto miner=generate_keypair(), receiver=generate_keypair();
+ auto miner_addr=address_from_public_key(miner.public_key_hex);
+ auto receiver_addr=address_from_public_key(receiver.public_key_hex);
+ Block genesis;genesis.header.height=0;genesis.transactions={"CENT-GENESIS-V1"};
+ Ledger ledger;assert(apply_block_to_ledger(genesis,ledger,error));
+ Block reward;reward.header.height=1;reward.transactions={"CENTCB1|"+miner_addr+"|"+std::to_string(block_subsidy(1))+"|1"};
+ assert(apply_block_to_ledger(reward,ledger,error));
+ assert(ledger[miner_addr].balance==100*COIN);
+ auto digest=payment_signing_hash(miner_addr,receiver_addr,25*COIN,1,miner.public_key_hex);
+ auto signature=sign_digest(miner.private_key_hex,digest);
+ Block payment;payment.header.height=2;
+ payment.transactions={"CENTCB1|"+miner_addr+"|"+std::to_string(block_subsidy(2))+"|2",
+  make_payment_payload(miner_addr,receiver_addr,25*COIN,1,miner.public_key_hex,signature)};
+ assert(apply_block_to_ledger(payment,ledger,error));
+ assert(ledger[receiver_addr].balance==25*COIN);
+ assert(ledger[miner_addr].balance==175*COIN);
+ Ledger invalid=ledger;payment.transactions[1].replace(payment.transactions[1].find(signature),signature.size(),"00");
+ assert(!apply_block_to_ledger(payment,invalid,error));
  std::cout<<"All core tests passed\n";
 }
